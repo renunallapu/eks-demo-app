@@ -1,0 +1,43 @@
+name: EKS Demo Application CI/CD
+
+on:
+  push:
+    branches:
+      - main
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build -t eks-demo-app:v1 .
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: eks-demo-app:v1
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::378191656819:role/GitHubActions-ECR-Role
+          aws-region: ap-south-1
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Tag and push Docker image to ECR
+        env:
+          ECR_REGISTRY: 378191656819.dkr.ecr.ap-south-1.amazonaws.com
+          ECR_REPOSITORY: eks-demo-app
+          IMAGE_TAG: v1
+        run: |
+          docker tag eks-demo-app:v1 $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+
