@@ -24,6 +24,8 @@ jobs:
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
+      - name: Debug OIDC claims
+        uses: github/actions-oidc-debugger@main
       - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -41,6 +43,4 @@ jobs:
           docker tag eks-demo-app:v1 $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
 
-      - name: Debug OIDC claims
-        uses: github/actions-oidc-debugger@main
-
+      
