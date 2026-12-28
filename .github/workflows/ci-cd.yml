@@ -41,3 +41,6 @@ jobs:
           docker tag eks-demo-app:v1 $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
 
+      - name: Debug OIDC claims
+        uses: github/actions-oidc-debugger@main
+
